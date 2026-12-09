@@ -1,0 +1,12 @@
+{
+  "name": "whitenoard-skills",
+  "owner": { "name": "kty2001" },
+  "description": "웹소설 기획 · WhiteNoard 집필용 Claude Code 플러그인",
+  "plugins": [
+    {
+      "name": "whitenoard",
+      "source": "./",
+      "description": "웹소설 기획 · WhiteNoard 소설 파일 집필 스킬"
+    }
+  ]
+}
