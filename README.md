@@ -9,6 +9,21 @@
 /plugin install whitenoard@whitenoard-skills
 ```
 
+### Codex
+
+```
+codex plugin marketplace add kty2001/whitenoard-skills
+```
+
+추가한 뒤 ChatGPT 데스크톱 앱에서 `whitenoard` 플러그인을 설치하거나, `~/.codex/config.toml`에 다음을 넣어 활성화.
+
+```toml
+[plugins."whitenoard@whitenoard-skills"]
+enabled = true
+```
+
+Codex에서는 `$novel-planning`, `$whitenoard-novel`로 호출 (또는 `/skills`에서 선택).
+
 ## 스킬
 
 - `/whitenoard:novel-planning` — 아이디어 · 시놉시스에서 전체 스토리 구조, 캐릭터 · 세계관 사전을 거쳐 WhiteNoard 소설 파일(`*.whitenoard.json`) 생성
@@ -20,4 +35,10 @@
 
 ```
 /plugin marketplace update whitenoard-skills
+```
+
+Codex:
+
+```
+codex plugin marketplace upgrade whitenoard-skills
 ```
