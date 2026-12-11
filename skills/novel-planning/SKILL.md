@@ -1,6 +1,9 @@
 ---
 name: novel-planning
-description: 새 웹소설 기획을 단계별로 진행 — 아이디어 · 시놉시스 · 장르 등 큰 틀 받기 → 결정 질문 → 전체 스토리 구조(전개 · 복선 · 라인) → 구조 · 독창성 검증 → 캐릭터 · 세계관 · 장소 · 사건 사전 작성 → WhiteNoard 소설 파일(*.whitenoard.json) 생성. 파일을 만든 뒤 전개 · 구조 · 설정을 바꿀 때도 사용. "새 소설 기획", "아이디어로 스토리 짜줘", "시놉시스 정리", "전체 구조 · 세계관 · 캐릭터 설정 만들어줘", "story.md", "기획 이어서", "기획 변경", "구조 · 전개 바꿔줘" 언급 시.
+description: 새 웹소설 기획(아이디어 → 스토리 구조 · 복선 → 캐릭터 · 세계관 사전 → *.whitenoard.json 생성)과 생성 뒤 전개 · 설정 변경 시 사용. "새 소설 기획", "시놉시스 정리", "story.md", "기획 이어서", "기획 변경" 언급 시.
+metadata:
+  author: kty2001
+  tags: [web-novel, planning, worldbuilding, whitenoard]
 ---
 
 # 소설 기획

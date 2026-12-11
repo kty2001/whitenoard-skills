@@ -1,6 +1,9 @@
 ---
 name: whitenoard-novel
-description: WhiteNoard 소설 파일(*.whitenoard.json)로 회차 원고 집필 · 기존 회차 퇴고 · 여러 회차 연속성 점검 · 원고에서 설정 추출 · 설정(사전 · 사건 · 캐릭터 상태 · 서술 순서) 수정 · 새 소설 생성을 할 때 사용. 파일을 직접 읽지 않고 동봉 스크립트로 필요한 부분만 읽고 씀. "N화 써줘", "N화 고쳐줘", "N~M화 재검증", "연속성 · 복선 점검", "원고에서 설정 뽑아줘", "사건 추가", "설정 바꿔줘", "새 소설 만들어줘", ".whitenoard.json" 언급 시.
+description: WhiteNoard 소설 파일(*.whitenoard.json)로 회차 집필 · 퇴고 · 연속성 점검 · 설정 추출 · 설정 수정 · 새 소설 생성 시 사용. "N화 써줘", "N화 고쳐줘", "연속성 점검", "설정 바꿔줘", ".whitenoard.json" 언급 시.
+metadata:
+  author: kty2001
+  tags: [web-novel, writing, continuity, whitenoard]
 ---
 
 # WhiteNoard 소설 집필
