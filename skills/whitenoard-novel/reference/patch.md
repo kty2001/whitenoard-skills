@@ -1,6 +1,6 @@
 # patch.json 작성법
 
-`node wn.mjs patch <소설 파일> <patch.json>`. 파일은 소설 파일 옆 `drafts/`(`stories/<폴더>/drafts/`)에 만들고, 끝나면 지워도 됨.
+`node wn.mjs patch <소설 파일> <patch.json>`. 파일은 소설 파일과 같은 폴더의 `drafts/`에 만들고, 끝나면 지워도 됨.
 
 ```json
 {

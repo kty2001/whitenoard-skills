@@ -8,7 +8,9 @@ metadata:
 
 # 소설 기획
 
-기획은 소설 폴더 `stories/<폴더>/`의 md 두 개에 쌓고, 마지막에 소설 파일로 옮김. 회차 집필은 이 스킬이 아니라 `whitenoard-novel` 스킬.
+기획은 소설 폴더의 md 두 개에 쌓고, 마지막에 소설 파일로 옮김. 회차 집필은 이 스킬이 아니라 `whitenoard-novel` 스킬.
+
+소설 폴더: 새 기획은 작업 폴더 아래 `<제목>/`(제목 미정이면 가제, 1단계에서 사용자에게 확인). 이어서 할 때는 작업 폴더와 그 하위에서 `story.md` 또는 `*.whitenoard.json`이 있는 폴더 — 여러 개면 목록을 보여 주고 물음.
 
 - `story.md`: 진행 줄 · 초안 · 결정 · 정리한 스토리 · 검증 기록 — [형식](reference/story-format.md)
 - `wiki_draft.md`: 사전 초안 (분류별 문서) — [형식](reference/wiki-format.md)
@@ -16,7 +18,7 @@ metadata:
 
 소설 파일 도구: `node <이 스킬 폴더>/../whitenoard-novel/scripts/wn.mjs` (이하 `wn`). 소설 JSON은 직접 읽거나 고치지 않음.
 
-patch json 등 임시 파일은 항상 **소설 폴더 안 `drafts/`**(`stories/<폴더>/drafts/`)에 둠. 본문의 `drafts/…`는 모두 이 폴더 기준이며 저장소 루트에 만들지 않음.
+patch json 등 임시 파일은 항상 **소설 폴더 안 `drafts/`**에 둠. 본문의 `drafts/…`는 모두 이 폴더 기준이며 작업 폴더 루트에 만들지 않음.
 
 ## 진행 규칙
 
@@ -34,7 +36,7 @@ patch json 등 임시 파일은 항상 **소설 폴더 안 `drafts/`**(`stories/
 
 - 받을 것: 아이디어 · 시놉시스 · 장르 · 플랫폼과 독자층 · 톤 · 규모(부 수 · 총 회차 · 회차당 분량) · 시점 · 수위 · 꼭 지킬 지시
 - 요청에 빠진 항목은 한 번에 물음(AskUserQuestion, 항목마다 장르 관례에 맞는 추천안 포함). 모르겠다는 항목은 2단계 결정 질문으로 넘김
-- `stories/<폴더>/story.md` 생성: 진행 줄 · `## 초안`(사용자 아이디어를 다듬되 내용은 바꾸지 않음 + 지시 목록)
+- `<소설 폴더>/story.md` 생성: 진행 줄 · `## 초안`(사용자 아이디어를 다듬되 내용은 바꾸지 않음 + 지시 목록)
 - 시장 분석은 사용자가 요청할 때만(`## 시장 분석`, WebSearch, 출처 · 수집 날짜 · 한계 명시)
 - 멈춤: 초안 확인 요청
 
@@ -78,7 +80,7 @@ patch json 등 임시 파일은 항상 **소설 폴더 안 `drafts/`**(`stories/
 
 ### 6. 소설 파일 반영
 
-1. `wn init stories/<폴더>/<제목>_<YYYYMMDD>.whitenoard.json --title <제목> --genre <장르>` (기본 분류 6개 · 스토리라인 메인/서브/사이드 생성). 파일이 이미 있으면 init 생략
+1. `wn init <소설 폴더>/<제목>_<YYYYMMDD>.whitenoard.json --title <제목> --genre <장르>` (기본 분류 6개 · 스토리라인 메인/서브/사이드 생성). 파일이 이미 있으면 init 생략
 2. `wn wiki-patch <파일> wiki_draft.md --out drafts/사전_patch.json` → `wn patch <파일> drafts/사전_patch.json`. 없는 링크 · 분류 · 라인 오류가 나면 wiki_draft.md를 고치고 다시(같은 제목 문서는 덮어써서 중복이 생기지 않음)
 3. `drafts/구조_patch.json` 작성 → `wn patch` — 담을 내용(시놉시스 · 메모 · 눈금 · 상태 블록 · 회차 · 구간 · 배치)과 규칙은 [file-build.md](reference/file-build.md)를 읽고 그대로
 4. `wn check <파일>` 오류 0 (경고는 이유를 보고)

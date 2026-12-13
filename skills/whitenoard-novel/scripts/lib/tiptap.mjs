@@ -5,7 +5,7 @@
 // - 문서(doc): `#`~`######` 제목, `- ` 목록(2칸 들여쓰기 = 하위), `1. ` 번호 목록, `> ` 인용, 그 외 문단
 // - 인라인: `**굵게**`, `@[제목](id)` mention (`@[제목]`만 쓰면 resolve로 id를 찾음)
 
-import { BOM } from "./file.mjs";
+import { BOM } from "./format.mjs";
 
 const MENTION = /@\[([^\]\n]+)\](?:\(([^)\s]+)\))?/g;
 

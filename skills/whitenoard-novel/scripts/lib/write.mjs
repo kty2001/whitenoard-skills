@@ -1,6 +1,5 @@
 // 쓰기: patch · 원고 넣기 · 새 소설 뼈대. 모두 data를 직접 고치고 바뀐 내용 목록을 돌려줌
-import { randomUUID } from "node:crypto";
-import { LIST_KEYS, FORMAT, SCHEMA_VERSION } from "./file.mjs";
+import { LIST_KEYS, FORMAT, SCHEMA_VERSION } from "./format.mjs";
 import { byPlace, indexNovel } from "./state.mjs";
 import { docToMd, mdToDoc, mdToManuscript } from "./tiptap.mjs";
 
@@ -165,7 +164,7 @@ export function applyPatch(data, patch, now = new Date().toISOString()) {
         rec = existing;
         log.push(`수정 ${key} ${label(rec)}`);
       } else {
-        rec = { id: fields.id ?? randomUUID(), ...defaults(key, fields, data, now), ...fields };
+        rec = { id: fields.id ?? crypto.randomUUID(), ...defaults(key, fields, data, now), ...fields };
         data[key].push(rec);
         created.add(rec);
         log.push(`추가 ${key} ${label(rec)}`);
@@ -433,7 +432,7 @@ export function putManuscript(data, number, md, { title } = {}, now = new Date()
     if (number !== max + 1)
       throw new Error(`${number}화 없음 (마지막 ${max}화) — 새 회차는 ${max + 1}화만 만들 수 있음`);
     ep = {
-      id: randomUUID(),
+      id: crypto.randomUUID(),
       novelId: data.novel.id,
       updatedAt: now,
       number,
@@ -454,7 +453,7 @@ export function putManuscript(data, number, md, { title } = {}, now = new Date()
     log.push(`수정 원고 ${number}화`);
   } else {
     data.manuscripts.push({
-      id: randomUUID(),
+      id: crypto.randomUUID(),
       novelId: data.novel.id,
       updatedAt: now,
       episodeId: ep.id,

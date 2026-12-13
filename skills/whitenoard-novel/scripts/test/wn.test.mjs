@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { auditRange, checkEpisode, checkNovel } from "../lib/check.mjs";
-import { update } from "../lib/file.mjs";
+import { parse, SCHEMA_VERSION, update } from "../lib/file.mjs";
 import { context, docs, overview } from "../lib/read.mjs";
 import {
   charCount,
@@ -558,4 +558,11 @@ test("--draft 검사는 파일을 바꾸지 않음 (wn.mjs)", async () => {
   assert.equal(fs.readFileSync(file, "utf8"), before);
   assert.ok(!fs.existsSync(`${file}.bak`));
   fs.rmSync(dir, { recursive: true });
+});
+
+test("parse: schemaVersion 불일치 안내", () => {
+  const text = (v) => JSON.stringify({ format: "whitenoard-novel", schemaVersion: v });
+  assert.throws(() => parse(text(SCHEMA_VERSION + 1)), /플러그인\)을 업데이트[\s\S]*claude plugin update whitenoard@whitenoard-skills[\s\S]*codex plugin marketplace upgrade/);
+  assert.throws(() => parse(text(SCHEMA_VERSION - 1)), /앱에서 파일을 연결해 최신 형식/);
+  assert.equal(parse(text(SCHEMA_VERSION)).schemaVersion, SCHEMA_VERSION);
 });

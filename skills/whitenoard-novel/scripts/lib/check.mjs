@@ -1,5 +1,5 @@
 // 형식 · 규칙 · 원고 검증 (앱 validateExport · stories 규칙 기준). 오류 = 앱이 거부하거나 규칙 위반, 경고 = 확인 권장
-import { LIST_KEYS } from "./file.mjs";
+import { LIST_KEYS } from "./format.mjs";
 import { byPlace, episodeTicks, indexNovel } from "./state.mjs";
 import { charCount, mentionIds, mentionNodes, paragraphs } from "./tiptap.mjs";
 import { nameTable, namesIn } from "./voice.mjs";

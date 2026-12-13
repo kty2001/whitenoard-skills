@@ -1,24 +1,8 @@
 // 연결 파일 읽기 · 안전 쓰기. exportedAt은 절대 바꾸지 않음 (앱이 이 값으로 병합 기준 버전을 찾음)
 import fs from "node:fs";
+import { BOM, FORMAT, SCHEMA_VERSION } from "./format.mjs";
 
-// 파일 앞 BOM (메모장 등이 붙임)
-export const BOM = new RegExp(`^${String.fromCharCode(0xfeff)}`);
-
-export const FORMAT = "whitenoard-novel";
-export const SCHEMA_VERSION = 5;
-export const LIST_KEYS = [
-  "boardItems",
-  "boardEdges",
-  "wikiCategories",
-  "wikiDocs",
-  "storyLines",
-  "episodes",
-  "narrativeSections",
-  "narrativeSlots",
-  "memos",
-  "manuscripts",
-  "images",
-];
+export { BOM, FORMAT, LIST_KEYS, SCHEMA_VERSION } from "./format.mjs";
 
 export function parse(text, path = "파일") {
   let data;
@@ -31,7 +15,10 @@ export function parse(text, path = "파일") {
   if (data.schemaVersion !== SCHEMA_VERSION)
     throw new Error(
       data.schemaVersion > SCHEMA_VERSION
-        ? `${path}: schemaVersion ${data.schemaVersion} — 이 스킬은 ${SCHEMA_VERSION}까지 지원. 스킬을 최신으로 바꿔 주세요`
+        ? `${path}: schemaVersion ${data.schemaVersion} — 이 스킬은 ${SCHEMA_VERSION}까지 지원. 스킬(whitenoard 플러그인)을 업데이트한 뒤 다시 실행\n` +
+          `  Claude Code: claude plugin marketplace update whitenoard-skills → claude plugin update whitenoard@whitenoard-skills → 재시작\n` +
+          `  Codex: codex plugin marketplace upgrade whitenoard-skills\n` +
+          `  스킬 폴더를 직접 복사해 쓰는 경우: 최신 whitenoard-skills 저장소의 skills/ 폴더로 교체`
         : `${path}: schemaVersion ${data.schemaVersion} — 앱에서 파일을 연결해 최신 형식(${SCHEMA_VERSION})으로 바꾼 뒤 사용`,
     );
   return data;
