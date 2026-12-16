@@ -250,6 +250,38 @@ test("check --episode: 분량 범위 · 연결 상태 블록 · 같은 종결 �
   assert.ok(r2.errors.some((e) => e.includes("연결된 상태 블록 없음")));
 });
 
+test("check --episode: 맞춤법 · 금지 표현 · 서술 반복 · 직전 회차 겹침 · 비유 목록", () => {
+  const data = novel();
+  applyPatch(
+    data,
+    { upsert: { memos: [{ id: "m-style", body: "문체\n- 금지 표현: 할 말이 없었다 · 무겁게 들렸다" }] } },
+    NOW,
+  );
+  applyPatch(data, { upsert: { episodes: [{ id: "ep-2", number: 2, title: "둘째" }] } }, NOW);
+  putManuscript(data, 1, "그는 낡은 등잔을 들고 창고로 갔다.", {}, NOW);
+  putManuscript(
+    data,
+    2,
+    [
+      "몇일이 지났다. 할 말이 없었다.",
+      "그는 낡은 등잔을 들고 창고로 갔다.",
+      "빛이 반딧불처럼 희미했다.",
+      "아이가 문을 열었다. 아이가 문을 열었다. 아이가 문을 열었다.",
+      '"우리 집 개가 짖네." "우리 집 개가 짖네." "우리 집 개가 짖네."',
+    ].join("\n\n"),
+    {},
+    NOW,
+  );
+  const r = checkEpisode(data, 2);
+  const has = (list, s) => list.some((w) => w.includes(s));
+  assert.ok(has(r.warnings, '맞춤법 의심 "몇일" → "며칠"'));
+  assert.ok(has(r.warnings, '금지 표현 "할 말이 없었다" (1곳)'));
+  assert.ok(has(r.warnings, "「아이가 문을 열었다」 3번"));
+  assert.ok(!has(r.warnings, "우리 집 개가")); // 대사는 반복 검사에서 제외
+  assert.ok(has(r.warnings, "「낡은 등잔을 들고 창고로」(1화)"));
+  assert.ok(has(r.info, "비유 1개"));
+});
+
 test("audit: 원고 없는 회차 · 배치 밖 mention · 시점 역행 · 등장 전 인물 · 복선 회수", () => {
   const data = novel();
   applyPatch(

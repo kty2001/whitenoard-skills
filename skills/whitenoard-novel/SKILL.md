@@ -28,7 +28,7 @@ node <이 스킬 폴더>/scripts/wn.mjs help
 - `doc <id|제목> …` — 문서 속성 · 본문 md · 상태 이력 · 서술 위치 (id 포함)
 - `manuscript --episode N [--tail K] [--out 파일]` — 원고 md (고쳐서 다시 넣을 수 있는 형태)
 - `search <검색어>` — 사전 · 원고 · 메모에서 찾기 (연속성 확인용)
-- `check [--episode N] [--draft md] [--range 5000-6000]` — 형식 · 참조 · 보드 규칙 검사, N화 원고 검사(글자 수 · `* * *` 기준 장면별 글자 수 포함). 오류 있으면 종료 코드 1
+- `check [--episode N] [--draft md] [--range 5000-6000]` — 형식 · 참조 · 보드 규칙 검사, N화 원고 검사(글자 수 · `* * *` 기준 장면별 글자 수 · 종결 연속 · 맞춤법 의심 · 메모 금지 표현 · 서술 표현 반복 · 직전 3화와 겹치는 표현 · 비유 목록 포함). 오류 있으면 종료 코드 1
 - `audit [--from N] [--to M]` — 여러 회차 점검: 회차별 검사 요약 · 배치 밖 mention · 제목 언급 없는 배치 사건 · 작중 시점 역행 · 등장 전/퇴장 뒤 인물 · 회수 배치 없는 복선. 경고만 (기본: 1화 ~ 마지막 원고 회차)
 - `voice --episode N [--draft md] [--narrator 이름] [--all]` — 말투 보조: 대사 화자 추정 · 존댓말/반말/명사형 · 호칭 (직전 3화 비교). 대사표는 화자 미상 · 약한 추정만 (`--all`: 전체)
 - `put-manuscript --episode N <md> [--title 제목] [--wait]` — 원고 md를 파일에 기록
@@ -67,6 +67,7 @@ node <이 스킬 폴더>/scripts/wn.mjs help
    - `voice --episode N --draft drafts/…_N화.md --narrator <1인칭 서술자>` → 인물별 존댓말/반말 · 호칭(직전 3화 비교) · 대사표. 화자 `?` · 미상 대사는 대사표를 직접 읽어 판단
    - `check` · `voice`는 한 번의 셸 명령으로 함께 실행 (분량은 이 출력으로 보고 따로 세지 않음)
    - 계획 대조: 배치를 순서대로 다 다뤘는지, 복선 결과가 드러나지 않았는지, 인물이 페르소나 · 아는 사실대로 말하는지, 앞 회차와 날짜 · 장소 · 숫자가 맞는지, 다음 회차를 앞당기지 않았는지
+   - 교정 패스 · 문체: writing-rules.md 검토의 두 항목대로 문장 단위로 다시 읽음 (`check`의 비유 목록 · 표현 경고 포함)
 5. **수정**: 4에서 찾은 문제를 모두 모은 뒤 문제 문단만 Edit로 고치고(여러 Edit를 한 응답에 함께) 4를 다시 (최대 3회). 초안 전체를 Write로 다시 쓰지 않음 — 장면 구성이 틀려 절반 이상 갈아엎어야 할 때만 예외, 그 이유를 보고에. 남는 경고는 남긴 이유를 보고에
 6. **최종 기록**
    - `put-manuscript --episode N drafts/…_N화.md [--title 제목]`
@@ -85,7 +86,7 @@ node <이 스킬 폴더>/scripts/wn.mjs help
 1. 지침 확인: 회차 집필 1과 같음 (세션당 1번)
 2. 여러 회차면 먼저 `audit --from N --to M` → 회차별 문제 목록
 3. `manuscript --episode N --out drafts/<제목>_N화.md` — 앱에서 고쳤을 수 있으므로 예전 초안을 쓰지 않고 항상 파일에서 새로 뽑음 (mention `@[제목](id)`는 그대로 둠)
-4. 검토: `check --episode N --draft …` · `voice --episode N --draft …` + [writing-rules.md](reference/writing-rules.md) 검토 표 + 사용자 지시 · audit 항목
+4. 검토: `check --episode N --draft …` · `voice --episode N --draft …` + [writing-rules.md](reference/writing-rules.md) 검토 표(교정 패스 · 문체 포함) + 사용자 지시 · audit 항목
 5. 수정: 문제 문단만 Edit → 4를 다시 (최대 3회)
 6. 기록: `put-manuscript` → 바뀐 설정은 `patch` → `check --episode N` 오류 0 (연결 파일이면 마지막 쓰기에 `--wait`)
 7. 보고: 회차별 고친 점(전 → 후 요약) · 글자 수 · 남긴 경고와 이유

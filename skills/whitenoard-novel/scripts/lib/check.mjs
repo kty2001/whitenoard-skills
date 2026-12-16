@@ -264,7 +264,132 @@ export function checkEpisode(data, number, range) {
     }
   }
   flush();
+
+  const style = styleCheck(data, ix, number, ms.body);
+  warnings.push(...style.warnings);
+  info.push(...style.info);
   return { errors, warnings, info };
+}
+
+// ── 문체 · 표현 (writing-rules.md 교정 패스 보조) ──
+
+// 자주 틀리는 맞춤법 — 오탐이 적은 것만
+const SPELLING = [
+  ["몇일", "며칠"],
+  ["금새", "금세"],
+  ["됬", "됐"],
+  ["되요", "돼요"],
+  ["할께", "할게"],
+  ["웬지", "왠지"],
+  ["왠만", "웬만"],
+  ["어떻해", "어떡해"],
+  ["희안", "희한"],
+  ["어의없", "어이없"],
+  ["일일히", "일일이"],
+  ["깨끗히", "깨끗이"],
+  ["오랫만", "오랜만"],
+  ["역활", "역할"],
+  ["설겆이", "설거지"],
+];
+// 비유 표지 ('어제와 같았다' · '것 같았다' 같은 비교 · 추측, '그럴듯'은 제외)
+const SIMILE = /처럼|마냥|(?<!그럴)듯(?:이|한|했)|(?<!(?:것|건|[과와는도]) ?)같았다|에 가까웠|에 가깝/u;
+const QUOTE_SPAN = /["“][^"”]*["”]?/gu;
+const REPEAT_N = 3; // 회차 안 반복: 3어절 구
+const REPEAT_MIN = 3; // 3번 이상
+const PREV_N = 4; // 직전 회차와 겹침: 4어절 구
+const PREV_EPISODES = 3;
+
+// 서술 문장 (대사 따옴표 구간을 뺀 나머지)
+const narrationSentences = (body, titleOf) =>
+  paragraphs(body, titleOf)
+    .filter((p) => p.trim() && p.trim() !== "* * *")
+    .map((p) => p.replace(QUOTE_SPAN, " "))
+    .flatMap((p) => p.split(/(?<=[.?!…])\s+/u))
+    .map((s) => s.trim())
+    .filter((s) => /[가-힣]/u.test(s));
+
+const words = (s) =>
+  s
+    .split(/\s+/u)
+    .map((w) => w.replace(/^[^가-힣A-Za-z0-9]+|[^가-힣A-Za-z0-9]+$/gu, ""))
+    .filter(Boolean);
+
+// 문장 안 n어절 구 (문장 경계를 넘지 않음)
+const ngrams = (sentences, n) =>
+  sentences.flatMap((s) => {
+    const w = words(s);
+    const out = [];
+    for (let i = 0; i + n <= w.length; i++) out.push(w.slice(i, i + n).join(" "));
+    return out;
+  });
+
+// 메모의 "금지 표현: a · b, c" 줄
+export function bannedFromMemos(data) {
+  const out = [];
+  for (const m of data.memos)
+    for (const r of (m.body ?? "").matchAll(/^\s*-?\s*금지 표현\s*:\s*(.+)$/gmu))
+      out.push(...r[1].split(/\s*[·,]\s*/u).map((s) => s.trim()).filter(Boolean));
+  return [...new Set(out)];
+}
+
+function styleCheck(data, ix, number, body) {
+  const warnings = [];
+  const info = [];
+  const text = paragraphs(body, ix.titleOf).join("\n");
+  const count = (k) => text.split(k).length - 1;
+
+  for (const [wrong, right] of SPELLING) {
+    const n = count(wrong);
+    if (n) warnings.push(`맞춤법 의심 "${wrong}" → "${right}" (${n}곳)`);
+  }
+  for (const b of bannedFromMemos(data)) {
+    const n = count(b);
+    if (n) warnings.push(`금지 표현 "${b}" (${n}곳) — 메모 '문체'`);
+  }
+
+  const narr = narrationSentences(body, ix.titleOf);
+
+  const tally = new Map();
+  for (const g of ngrams(narr, REPEAT_N)) tally.set(g, (tally.get(g) ?? 0) + 1);
+  const repeated = [...tally].filter(([, n]) => n >= REPEAT_MIN).sort((a, b) => b[1] - a[1]);
+  if (repeated.length)
+    warnings.push(
+      `서술 표현 반복: ${repeated
+        .slice(0, 5)
+        .map(([g, n]) => `「${g}」 ${n}번`)
+        .join(" · ")}`,
+    );
+
+  const prev = new Map(); // 구 → 회차 번호
+  for (let k = number - 1; k >= Math.max(1, number - PREV_EPISODES); k--) {
+    const ep = ix.episodeByNumber(k).find((e) => ix.manuscriptOf(e.id)?.body);
+    if (!ep) continue;
+    for (const g of ngrams(narrationSentences(ix.manuscriptOf(ep.id).body, ix.titleOf), PREV_N))
+      if (!prev.has(g)) prev.set(g, k);
+  }
+  const shared = [...new Set(ngrams(narr, PREV_N))].filter((g) => prev.has(g));
+  if (shared.length)
+    warnings.push(
+      `직전 회차와 겹치는 서술 표현 ${shared.length}개: ${shared
+        .slice(0, 5)
+        .map((g) => `「${g}」(${prev.get(g)}화)`)
+        .join(" · ")}`,
+    );
+
+  const similes = narr.filter((s) => SIMILE.test(s));
+  if (similes.length)
+    info.push(
+      `비유 ${similes.length}개 (교정 패스에서 하나씩 확인): ${similes
+        .map((s) => {
+          const c = [...s];
+          const at = [...s.slice(0, s.search(SIMILE))].length;
+          const from = Math.max(0, at - 30);
+          const to = Math.min(c.length, at + 12);
+          return `「${from ? "…" : ""}${c.slice(from, to).join("")}${to < c.length ? "…" : ""}」`;
+        })
+        .join(" ")}`,
+    );
+  return { warnings, info };
 }
 
 // 여러 회차 점검: 회차별 검사 요약 · 배치 ↔ 원고 · 시점 순서 · 인물 등장 · 복선 회수. 경고 · 정보만
