@@ -2,7 +2,7 @@
 
 웹소설 기획 · 집필용 Claude Code 플러그인 마켓플레이스.
 
-[WhiteNoard](https://whitenoard.tyoujungzz.workers.dev/) 소설 파일(`*.whitenoard.json`)을 내 컴퓨터에서 직접 쓰고 고치는 로컬 경로. 설치 없이 AI 앱(claude.ai 등)에 연결하는 커넥터 경로와 비교는 앱 안 [AI로 작업하기](https://whitenoard.tyoujungzz.workers.dev/guide) 참고.
+[WhiteNoard](https://whitenoard.com/) 소설 파일(`*.whitenoard.json`)을 내 컴퓨터에서 직접 쓰고 고치는 로컬 경로. 설치 없이 AI 앱(claude.ai 등)에 연결하는 커넥터 경로와 비교는 앱 안 [AI로 작업하기](https://whitenoard.com/guide) 참고.
 
 ## 설치
 
