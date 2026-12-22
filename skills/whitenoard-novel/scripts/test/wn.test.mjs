@@ -6,7 +6,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { auditRange, checkEpisode, checkNovel } from "../lib/check.mjs";
 import { parse, SCHEMA_VERSION, update } from "../lib/file.mjs";
-import { context, docs, overview } from "../lib/read.mjs";
+import { context, docs, overview, search } from "../lib/read.mjs";
 import {
   charCount,
   docToMd,
@@ -280,6 +280,29 @@ test("check --episode: 맞춤법 · 금지 표현 · 서술 반복 · 직전 회
   assert.ok(!has(r.warnings, "우리 집 개가")); // 대사는 반복 검사에서 제외
   assert.ok(has(r.warnings, "「낡은 등잔을 들고 창고로」(1화)"));
   assert.ok(has(r.info, "비유 1개"));
+});
+
+test("check --episode: 서술 금지 표현은 대사 · 작은따옴표 밖에서만", () => {
+  const data = novel();
+  applyPatch(data, { upsert: { memos: [{ id: "m-n", body: "형식\n- 서술 금지 표현: 갈래 · 고리" }] } }, NOW);
+  putManuscript(data, 1, ['"갈래가 둘이야."', "이름은 '갈래'였다.", "갈래를 하나 지웠다."].join("\n\n"), {}, NOW);
+  const w = checkEpisode(data, 1).warnings;
+  assert.ok(w.some((x) => x.includes('서술 금지 표현 "갈래" (1곳)')));
+  assert.ok(!w.some((x) => x.includes('"고리"')));
+  assert.ok(!w.some((x) => x.startsWith("금지 표현"))); // 일반 금지 표현으로 읽지 않음
+});
+
+test("search: 원고만 · 회차 범위 · 개수 제한 없음", () => {
+  const data = novel();
+  applyPatch(data, { upsert: { episodes: [{ id: "ep-2", number: 2, title: "둘째" }] } }, NOW);
+  putManuscript(data, 1, Array(40).fill("돌탑이 있었다.").join("\n\n"), {}, NOW);
+  putManuscript(data, 2, "돌탑이 무너졌다.", {}, NOW);
+  const lines = (o) => search(data, "돌탑", o).split("\n").length;
+  assert.equal(lines(), 4); // 기본: 회차당 3건
+  assert.equal(lines({ manuscripts: true }), 41);
+  assert.equal(lines({ from: 2 }), 1);
+  assert.equal(lines({ to: 1 }), 40);
+  assert.equal(search(data, "없는말", { manuscripts: true }), "결과 없음");
 });
 
 test("audit: 원고 없는 회차 · 배치 밖 mention · 시점 역행 · 등장 전 인물 · 복선 회수", () => {
@@ -597,4 +620,16 @@ test("parse: schemaVersion 불일치 안내", () => {
   assert.throws(() => parse(text(SCHEMA_VERSION + 1)), /플러그인\)을 업데이트[\s\S]*claude plugin update whitenoard@whitenoard-skills[\s\S]*codex plugin marketplace upgrade/);
   assert.throws(() => parse(text(SCHEMA_VERSION - 1)), /앱에서 파일을 연결해 최신 형식/);
   assert.equal(parse(text(SCHEMA_VERSION)).schemaVersion, SCHEMA_VERSION);
+});
+
+test("patch: __proto__ · constructor · prototype 키는 거부 (원형 오염 방지)", () => {
+  const data = novel();
+  const bad = [
+    '{"board":{"__proto__":{"polluted":"yes"}}}',
+    '{"novel":{"__proto__":{"polluted":"yes"}}}',
+    '{"upsert":{"memos":[{"id":"m-1","__proto__":{"polluted":"yes"}}]}}',
+    '{"board":{"constructor":{"prototype":{"polluted":"yes"}}}}',
+  ];
+  for (const json of bad) assert.throws(() => applyPatch(data, JSON.parse(json), NOW), /쓸 수 없는 키/);
+  assert.equal({}.polluted, undefined);
 });

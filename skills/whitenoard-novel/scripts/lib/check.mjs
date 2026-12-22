@@ -323,11 +323,11 @@ const ngrams = (sentences, n) =>
     return out;
   });
 
-// 메모의 "금지 표현: a · b, c" 줄
-export function bannedFromMemos(data) {
+// 메모의 "금지 표현: a · b, c" 줄 ("서술 금지 표현"은 label을 바꿔 읽음)
+export function bannedFromMemos(data, label = "금지 표현") {
   const out = [];
   for (const m of data.memos)
-    for (const r of (m.body ?? "").matchAll(/^\s*-?\s*금지 표현\s*:\s*(.+)$/gmu))
+    for (const r of (m.body ?? "").matchAll(new RegExp(`^\\s*-?\\s*${label}\\s*:\\s*(.+)$`, "gmu")))
       out.push(...r[1].split(/\s*[·,]\s*/u).map((s) => s.trim()).filter(Boolean));
   return [...new Set(out)];
 }
@@ -348,6 +348,12 @@ function styleCheck(data, ix, number, body) {
   }
 
   const narr = narrationSentences(body, ix.titleOf);
+  // 대사 · 작은따옴표로 인용한 이름은 제외
+  const plain = narr.join("\n").replace(/['‘][^'’\n]*['’]/gu, " ");
+  for (const b of bannedFromMemos(data, "서술 금지 표현")) {
+    const n = plain.split(b).length - 1;
+    if (n) warnings.push(`서술 금지 표현 "${b}" (${n}곳) — 대사 밖에서 쓰지 않음`);
+  }
 
   const tally = new Map();
   for (const g of ngrams(narr, REPEAT_N)) tally.set(g, (tally.get(g) ?? 0) + 1);

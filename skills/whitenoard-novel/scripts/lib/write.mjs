@@ -69,6 +69,16 @@ function editMd(md, edits, rec) {
   return md;
 }
 
+// 객체 원형을 바꾸는 키 (JSON.parse는 "__proto__"를 일반 키로 만듦 → 병합 · Object.assign에서 원형 오염)
+const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+function assertSafeKeys(v, path = "patch") {
+  if (!v || typeof v !== "object") return;
+  for (const [k, x] of Object.entries(v)) {
+    if (UNSAFE_KEYS.has(k)) throw new Error(`${path}: 쓸 수 없는 키 "${k}"`);
+    assertSafeKeys(x, `${path}.${k}`);
+  }
+}
+
 function deepMerge(target, src) {
   for (const [k, v] of Object.entries(src)) {
     if (
@@ -142,6 +152,7 @@ function defaults(key, r, data, now) {
 //   [{ under, add }] — under 제목 절 끝에 add를 붙임 (under 없으면 본문 끝)
 // - 상태 블록 changes[].from을 비우면 직전 누적값으로 채움. 사건 · 상태 블록 place.y를 비우면 규칙대로 채움
 export function applyPatch(data, patch, now = new Date().toISOString()) {
+  assertSafeKeys(patch);
   const log = [];
   const touched = new Set(); // 번호를 다시 매길 목록 ("episodes" · "narrativeSections" · "slots:<구간 id>")
   const created = new Set();

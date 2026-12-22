@@ -20,7 +20,8 @@ const HELP = `node wn.mjs <명령> <소설 파일> [인자]
   doc <id|제목> [...]               문서 속성 · 본문(md) · 상태 이력 · 서술 위치
   manuscript --episode N [--tail K | --head K] [--out 파일]
                                     원고 md (mention = @[제목](id))
-  search <검색어>                   사전 · 원고 · 메모 검색
+  search <검색어> [--manuscripts] [--from N] [--to M]
+                                    사전 · 원고 · 메모 검색 (--manuscripts 또는 회차 범위: 원고만, 개수 제한 없이)
 
 검증
   check [--episode N [--draft md] [--title 제목]] [--range 5000-6000]
@@ -118,8 +119,15 @@ async function main() {
       return console.log(text);
     }
     case "search":
+      if (typeof opt.manuscripts === "string") pos.unshift(opt.manuscripts); // 검색어를 옵션 뒤에 쓴 경우
       if (!pos.length) throw new Error("검색어가 필요");
-      return console.log(search(load(file), pos.join(" ")));
+      return console.log(
+        search(load(file), pos.join(" "), {
+          manuscripts: !!opt.manuscripts,
+          from: opt.from ? num(opt.from, "from") : undefined,
+          to: opt.to ? num(opt.to, "to") : undefined,
+        }),
+      );
     case "voice": {
       const n = num(opt.episode, "episode");
       const narrator = typeof opt.narrator === "string" ? opt.narrator : undefined;

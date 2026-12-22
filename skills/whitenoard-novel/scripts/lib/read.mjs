@@ -398,8 +398,10 @@ export function context(data, number, { tail = 8, extra = [], full = false } = {
 }
 
 // 제목 · 별칭 · 문서 본문 · 원고 검색
-export function search(data, query, { limit = 30 } = {}) {
+// manuscripts(또는 from · to 지정): 원고만, 개수 제한 없이 (앞 회차 사실 확인용)
+export function search(data, query, { limit = 30, manuscripts = false, from: lo, to: hi } = {}) {
   const ix = indexNovel(data);
+  const only = manuscripts || lo !== undefined || hi !== undefined;
   const q = query.toLowerCase();
   const out = [];
   const snippet = (text) => {
@@ -408,7 +410,7 @@ export function search(data, query, { limit = 30 } = {}) {
     const s = Math.max(0, i - 40);
     return `${s > 0 ? "…" : ""}${text.slice(s, i + q.length + 40).replace(/\n/g, " ")}${i + q.length + 40 < text.length ? "…" : ""}`;
   };
-  for (const d of data.wikiDocs) {
+  for (const d of only ? [] : data.wikiDocs) {
     const hitTitle =
       d.title.toLowerCase().includes(q) || d.aliases.some((a) => a.toLowerCase().includes(q));
     const props = d.props.map((p) => `${p.key}: ${ix.propText(p)}`).join("\n");
@@ -417,12 +419,12 @@ export function search(data, query, { limit = 30 } = {}) {
   }
   for (const e of ix.episodes) {
     const ms = ix.manuscriptOf(e.id);
-    if (!ms) continue;
+    if (!ms || e.number < (lo ?? 1) || e.number > (hi ?? Infinity)) continue;
     const text = manuscriptToMd(ms.body, { titleOf: ix.titleOf });
     let from = 0;
     let n = 0;
     const lower = text.toLowerCase();
-    while ((from = lower.indexOf(q, from)) >= 0 && n < 3) {
+    while ((from = lower.indexOf(q, from)) >= 0 && (only || n < 3)) {
       out.push(
         `- [원고 ${e.number}화] ${snippet(text.slice(Math.max(0, from - 40), from + q.length + 40))}`,
       );
@@ -430,6 +432,7 @@ export function search(data, query, { limit = 30 } = {}) {
       n++;
     }
   }
+  if (only) return out.join("\n") || "결과 없음";
   for (const m of data.memos) {
     const sn = snippet(m.body);
     if (sn) out.push(`- [메모] ${sn}`);
