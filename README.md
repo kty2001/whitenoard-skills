@@ -11,6 +11,8 @@
 /plugin install whitenoard@whitenoard-skills
 ```
 
+설치한 뒤 [자동 업데이트](#업데이트)를 켜 두는 것을 권장.
+
 ### Codex
 
 ```
@@ -81,14 +83,29 @@ Codex에서는 `$novel-planning`, `$whitenoard-novel`로 호출 (또는 `/skills
 
 ## 업데이트
 
+새 버전이 나와도 따로 알림이 없으므로, 자동 업데이트를 켜 두는 것을 권장.
+
+### Claude Code: 자동 업데이트 (권장)
+
+기본은 꺼져 있음. 한 번만 켜 두면 됨.
+
+1. Claude Code에서 `/plugin` 실행 → **Marketplaces** 탭
+2. `whitenoard-skills` 선택 → 자동 업데이트(auto-update) 켜기
+
+받은 새 버전은 다음에 Claude Code를 시작할 때 적용. 실행 중인 세션에 바로 적용하려면 `/reload-plugins`.
+
+### Claude Code: 직접 업데이트
+
+터미널에서 실행한 뒤 Claude Code 재시작.
+
 ```
-/plugin marketplace update whitenoard-skills
-/plugin update whitenoard@whitenoard-skills
+claude plugin marketplace update whitenoard-skills
+claude plugin update whitenoard@whitenoard-skills
 ```
 
-업데이트 뒤 Claude Code 재시작. 스크립트가 `schemaVersion … 스킬(whitenoard 플러그인)을 업데이트` 오류를 내면 사이트의 소설 형식이 스킬보다 새것이라는 뜻이므로 위 명령으로 업데이트.
+스크립트가 `schemaVersion … 스킬(whitenoard 플러그인)을 업데이트` 오류를 내면 사이트의 소설 형식이 스킬보다 새것이라는 뜻이므로 위 명령으로 업데이트.
 
-Codex:
+### Codex: 직접 업데이트
 
 ```
 codex plugin marketplace upgrade whitenoard-skills
