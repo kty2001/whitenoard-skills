@@ -45,6 +45,8 @@ Codex에서는 `$novel-planning`, `$whitenoard-novel`로 호출 (또는 `/skills
 
 회차 집필은 한 번 호출로 지침 확인 → 계획 → 작성 → 검토 → 수정 → 최종 기록까지 진행 (초안 · 계획은 `drafts/`에 남음). 작업 폴더에 소설 파일이 여러 개면 파일 경로를 함께 적음.
 
+여러 회차는 5화씩 묶어 쓰고 검토. 5화가 넘는 요청은 첫 묶음 뒤에 멈추고 이어 갈 명령을 알려 줌 → 새 세션에서 실행하면 사용량이 적음 (멈추지 않으려면 "끝까지"라고 요청).
+
 ```
 /whitenoard:whitenoard-novel 11화 써줘
 /whitenoard:whitenoard-novel 11~13화 써줘

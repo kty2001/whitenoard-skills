@@ -1,6 +1,6 @@
 {
   "name": "whitenoard",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "웹소설 기획 · WhiteNoard 소설 파일 집필 스킬",
   "author": { "name": "kty2001" },
   "skills": "./skills/"
