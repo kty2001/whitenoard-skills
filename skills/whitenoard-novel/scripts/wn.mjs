@@ -34,7 +34,8 @@ const HELP = `node wn.mjs <명령> <소설 파일> [인자]
   --draft: 초안 md를 메모리에서만 N화 원고로 넣고 검사 (파일은 그대로)
 
 쓰기 (exportedAt 유지, 직전 내용은 <파일>.bak)
-  put-manuscript --episode N <md 파일> [--title 제목] [--wait [초]]
+  put-manuscript --episode N <md 파일> [--title 제목] [--patch <patch.json>] [--wait [초]]
+                                    --patch: 원고와 설정을 한 번에 기록 (새 오류가 생기면 둘 다 기록하지 않음)
   patch <patch.json> [--force] [--wait [초]]
   init --title 제목 [--genre 장르] [--synopsis 소개]   (<소설 파일>은 새로 만들 경로)
   wiki-patch <사전 md> --out <patch.json>
@@ -73,6 +74,20 @@ function loadWithDraft(file, opt, n) {
     putManuscript(data, n, fs.readFileSync(opt.draft, "utf8"), { title });
   }
   return data;
+}
+
+const readPatch = (path) => JSON.parse(fs.readFileSync(path, "utf8").replace(BOM, ""));
+
+// 바꾼 뒤 새 오류가 생기면 던져서 파일에 쓰지 않음 (update 안에서 씀)
+function applyChecked(data, force, change) {
+  const before = new Set(checkNovel(data).errors);
+  const log = change();
+  const added = checkNovel(data).errors.filter((e) => !before.has(e));
+  if (added.length && !force)
+    throw new Error(
+      `patch가 새 오류를 만듦 — 파일은 그대로 (무시하려면 --force)\n  ${added.join("\n  ")}`,
+    );
+  return { log, added };
 }
 
 async function waitIfAsked(file, opt, exportedAt) {
@@ -161,11 +176,20 @@ async function main() {
       if (!md) throw new Error("원고 md 파일 경로가 필요");
       const text = fs.readFileSync(md, "utf8");
       const n = num(opt.episode, "episode");
-      const { result, exportedAt } = update(file, (data) =>
-        putManuscript(data, n, text, {
-          title: typeof opt.title === "string" ? opt.title : undefined,
-        }),
-      );
+      const patch = typeof opt.patch === "string" ? readPatch(opt.patch) : undefined;
+      const { result, exportedAt } = update(file, (data) => {
+        const put = () =>
+          putManuscript(data, n, text, {
+            title: typeof opt.title === "string" ? opt.title : undefined,
+          });
+        if (!patch) return put();
+        let r;
+        const { log } = applyChecked(data, opt.force, () => {
+          r = put();
+          return [...r.log, ...applyPatch(data, patch)];
+        });
+        return { ...r, log };
+      });
       console.log(result.log.join("\n"));
       console.log(`글자 수: 공백 포함 ${charCount(result.body).withSpaces.toLocaleString()}자`);
       console.log(`다음: node wn.mjs check <파일> --episode ${n}`);
@@ -174,17 +198,10 @@ async function main() {
     case "patch": {
       const p = pos[0];
       if (!p) throw new Error("patch.json 경로가 필요");
-      const patch = JSON.parse(fs.readFileSync(p, "utf8").replace(BOM, ""));
-      const { result, exportedAt } = update(file, (data) => {
-        const before = new Set(checkNovel(data).errors);
-        const log = applyPatch(data, patch);
-        const added = checkNovel(data).errors.filter((e) => !before.has(e));
-        if (added.length && !opt.force)
-          throw new Error(
-            `patch가 새 오류를 만듦 — 파일은 그대로 (무시하려면 --force)\n  ${added.join("\n  ")}`,
-          );
-        return { log, added };
-      });
+      const patch = readPatch(p);
+      const { result, exportedAt } = update(file, (data) =>
+        applyChecked(data, opt.force, () => applyPatch(data, patch)),
+      );
       console.log(result.log.join("\n"));
       if (result.added.length) console.log(`새 오류 ${result.added.length}개 (--force로 기록)`);
       return waitIfAsked(file, opt, exportedAt);

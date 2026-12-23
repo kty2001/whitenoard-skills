@@ -615,6 +615,35 @@ test("--draft 검사는 파일을 바꾸지 않음 (wn.mjs)", async () => {
   fs.rmSync(dir, { recursive: true });
 });
 
+test("put-manuscript --patch: 한 번에 기록, 새 오류면 둘 다 그대로 (wn.mjs)", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const { fileURLToPath } = await import("node:url");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wn-"));
+  const p = (name) => path.join(dir, name);
+  const file = p("n.whitenoard.json");
+  fs.writeFileSync(file, JSON.stringify(novel()));
+  fs.writeFileSync(p("d.md"), "레아가 웃었다.");
+  const put = (patch) => {
+    fs.writeFileSync(p("p.json"), JSON.stringify(patch));
+    return spawnSync(
+      process.execPath,
+      [fileURLToPath(new URL("../wn.mjs", import.meta.url)), "put-manuscript", file]
+        .concat("--episode", "1", p("d.md"), "--patch", p("p.json")),
+      { encoding: "utf8" },
+    );
+  };
+  const before = fs.readFileSync(file, "utf8");
+  const bad = put({ upsert: { narrativeSlots: [{ id: "x", sectionId: "없음", eventDocId: "d-e1" }] } });
+  assert.notEqual(bad.status, 0);
+  assert.equal(fs.readFileSync(file, "utf8"), before);
+  const ok = put({ upsert: { memos: [{ id: "m-2", body: "새 메모" }] } });
+  assert.equal(ok.status, 0, ok.stderr);
+  const data = parse(fs.readFileSync(file, "utf8"));
+  assert.equal(data.manuscripts.length, 1);
+  assert.ok(data.memos.some((m) => m.id === "m-2"));
+  fs.rmSync(dir, { recursive: true });
+});
+
 test("parse: schemaVersion 불일치 안내", () => {
   const text = (v) => JSON.stringify({ format: "whitenoard-novel", schemaVersion: v });
   assert.throws(() => parse(text(SCHEMA_VERSION + 1)), /플러그인\)을 업데이트[\s\S]*claude plugin update whitenoard@whitenoard-skills[\s\S]*codex plugin marketplace upgrade/);
